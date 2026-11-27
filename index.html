@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A haunted, browser-based Intel 8051 emulator." />
+    <title>Ghost in the Serial: a haunted 8051</title>
+  </head>
+  <body>
+    <div class="crt" id="crt">
+      <header class="topbar">
+        <h1 class="title">GHOST IN THE SERIAL</h1>
+
+        <div class="group" role="group" aria-label="Program">
+          <label class="field">Haunting
+            <select id="example-select" aria-label="Choose an example program"></select>
+          </label>
+          <button id="btn-lessons" type="button" class="accent" aria-label="Open the lessons: learn to program the chip step by step">Lessons</button>
+          <button id="btn-write" type="button" aria-label="Write your own assembly code">Write code</button>
+          <button id="btn-upload" type="button" aria-label="Load a HEX file from disk">Open HEX</button>
+          <input id="file-hex" type="file" accept=".hex,.ihx,text/plain" hidden />
+          <button id="btn-paste" type="button" aria-label="Paste HEX text">Paste HEX</button>
+        </div>
+
+        <div class="group" role="group" aria-label="Run controls">
+          <button id="btn-step" type="button" title="Step one instruction" aria-label="Step one instruction (F10)">Step</button>
+          <button id="btn-run" type="button" title="Run / Pause" aria-label="Run the program (F5)">Run</button>
+          <button id="btn-reset" type="button" title="Reset the CPU" aria-label="Reset the CPU (Shift+F5)">Exorcise</button>
+        </div>
+
+        <div class="group" role="group" aria-label="Settings">
+          <label class="field">Speed
+            <select id="speed-select" aria-label="Execution speed"></select>
+          </label>
+          <label class="field">Crystal
+            <select id="crystal-select" aria-label="Crystal frequency">
+              <option value="11.0592" selected>11.0592 MHz</option>
+              <option value="12">12 MHz</option>
+            </select>
+          </label>
+          <label class="check"><input id="chk-clear" type="checkbox" /> clear console on reset</label>
+          <label class="check"><input id="chk-motion" type="checkbox" /> reduce motion</label>
+          <button id="btn-help" type="button" aria-label="Show the quick guide">? Guide</button>
+        </div>
+      </header>
+
+      <aside id="welcome" class="welcome" aria-label="Quick guide" hidden>
+        <h2>What is this?</h2>
+        <p>
+          A tiny computer chip from 1980 (the Intel 8051), rebuilt in your browser. It still runs inside
+          remote controls, washing machines and toys. Here you can watch it think, one step at a time.
+        </p>
+        <ol>
+          <li><strong>Pick a program</strong> in the <em>Haunting</em> menu at the top left.</li>
+          <li>Press <strong>Run</strong> to let it go, or <strong>Step</strong> to move one instruction at a time.</li>
+          <li><strong>Watch.</strong> The yellow line explains each instruction in plain words. Red flashes show what just changed. The round lights are the chip&rsquo;s pins.</li>
+        </ol>
+        <p>
+          New to programming? Open <strong>Lessons</strong>: eight short challenges, checked by the chip itself.
+          Stuck? Press <strong>Ask the Ghost</strong> at the bottom for a plain-English explanation.
+          The <strong>breadboard</strong> at the bottom left has candles, a digit, an LCD, buttons and a buzzer wired to the pins.
+        </p>
+        <button id="welcome-close" type="button">Got it</button>
+      </aside>
+
+      <p id="example-blurb" class="blurb" aria-live="polite"></p>
+      <section id="narrator" aria-label="What the chip is doing"></section>
+
+      <main class="grid" aria-label="Ghost in the Serial">
+        <section id="area-code" class="area-code" aria-label="Code"></section>
+        <div class="area-midcol">
+          <section id="area-regs" class="area-regs" aria-label="Registers"></section>
+          <section id="area-ports" class="area-ports" aria-label="Ports"></section>
+          <section id="area-timers" class="area-timers" aria-label="Timers"></section>
+          <section id="area-banks" class="area-banks" aria-label="Register banks"></section>
+          <section id="area-sfr" class="area-sfr" aria-label="Special function registers"></section>
+        </div>
+        <section id="area-chip" class="area-chip" aria-label="The chip"></section>
+        <section id="area-board" class="area-board" aria-label="Haunted breadboard"></section>
+        <section id="area-ram" class="area-ram" aria-label="Internal RAM"></section>
+        <section id="area-console" class="area-console" aria-label="Serial console"></section>
+      </main>
+
+      <footer class="statusbar">
+        <span id="status" class="status" role="status" aria-live="polite">The 8051 sleeps...</span>
+        <span id="time" class="time">cycles 0</span>
+        <button id="btn-ghost" type="button" class="ghost-button" aria-label="Ask the Ghost to explain what just happened">&#128123; Ask the Ghost</button>
+        <span class="keys">F10 step · F5 run/pause · F9 breakpoint · Shift+F5 reset</span>
+      </footer>
+    </div>
+
+    <aside id="ghost-bubble" class="ghost-bubble" aria-label="The Ghost explains" aria-live="polite" hidden>
+      <div class="ghost-head">
+        <span class="ghost-face" aria-hidden="true">&#128123;</span>
+        <strong>The Ghost says</strong>
+        <span id="ghost-source" class="ghost-source"></span>
+        <button id="ghost-close" type="button" aria-label="Close the Ghost">&#10005;</button>
+      </div>
+      <p id="ghost-text" class="ghost-text"></p>
+      <div class="ghost-actions">
+        <button id="ghost-step" type="button">What just happened?</button>
+        <button id="ghost-program" type="button">Explain the program</button>
+      </div>
+    </aside>
+
+    <dialog id="lessons-dialog" aria-label="Lessons">
+      <div class="lessons">
+        <h2>Lessons: learn to command the chip</h2>
+        <p class="legend">Short challenges for complete beginners. The emulator runs your code and checks it. <span id="lessons-progress"></span></p>
+        <ol id="lessons-list" class="lessons-list"></ol>
+        <div class="editor-actions"><span class="spacer"></span><button id="lessons-close" type="button">Close</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="paste-dialog" aria-label="Paste Intel HEX">
+      <form method="dialog" class="paste-form">
+        <label for="paste-text">Paste Intel HEX records</label>
+        <textarea id="paste-text" rows="10" spellcheck="false" placeholder=":10000000..."></textarea>
+        <div class="paste-actions">
+          <button value="cancel" type="submit">Cancel</button>
+          <button id="paste-load" value="load" type="submit">Load</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="editor-dialog" aria-label="Write your own code">
+      <div class="editor">
+        <h2 id="editor-heading">Write your own code</h2>
+        <section id="editor-lesson" class="editor-lesson" aria-label="Lesson" hidden>
+          <h3 id="lesson-title"></h3>
+          <p id="lesson-story" class="lesson-story"></p>
+          <p><strong>Goal:</strong> <span id="lesson-goal"></span></p>
+          <p class="legend"><strong>Idea:</strong> <span id="lesson-concept"></span></p>
+          <ol id="lesson-hints" class="lesson-hints"></ol>
+          <div class="editor-actions">
+            <button id="lesson-hint" type="button">Show a hint</button>
+            <button id="lesson-reset" type="button">Start over</button>
+            <span class="spacer"></span>
+            <button id="lesson-next" type="button" hidden>Next lesson &#8594;</button>
+            <button id="lesson-check" type="button" class="accent">Check</button>
+          </div>
+          <div id="lesson-result" class="lesson-result" aria-live="polite"></div>
+        </section>
+        <p class="legend">
+          8051 assembly. Press <strong>Assemble &amp; Load</strong> and the chip runs it. Names like P1, TMOD,
+          TR1 and TI are already known. Directives: ORG, EQU, DB, DW, DS, END.
+        </p>
+        <textarea id="editor-text" rows="18" spellcheck="false" aria-label="Assembly source code"></textarea>
+        <ul id="editor-errors" class="editor-errors" aria-live="polite"></ul>
+        <div class="editor-actions">
+          <button id="editor-template" type="button">Start from the current example</button>
+          <button id="editor-download" type="button" hidden>Download .hex</button>
+          <span class="spacer"></span>
+          <button id="editor-close" type="button">Close</button>
+          <button id="editor-run" type="button">Assemble &amp; Load</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

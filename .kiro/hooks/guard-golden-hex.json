@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Protect the verified golden HEX files",
+      "trigger": "PreToolUse",
+      "description": "Asks for confirmation before any write to examples/blink_p1.hex, counter_p2.hex or uart_boo.hex, the images cross-checked against SDCC and ucsim.",
+      "matcher": "fs_write|str_replace|fs_append|delete_file|smart_relocate",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/guard-golden-hex.mjs",
+        "timeout": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# Implementation Plan: Lessons
+
+Rules for every task:
+- Tests first (`tests/lessons/*.test.ts`), then implement, then `npm.cmd test`.
+- `src/lessons/` stays free of DOM and `localStorage`.
+
+- [x] 1. Types and model
+  - `Lesson`, `RunPlan`, `PinEvent`, `RunResult`, `CheckResult` in `src/lessons/types.ts`.
+  - _Requirements: 1.1–1.2_
+- [x] 2. Runner
+  - [x] 2.1 Tests first: assembly errors, port writes with cycles, pin script timing, serial feeding, determinism, runaway program, unread input.
+  - [x] 2.2 Implement `runLesson` with slices, caps (1,000,000 cycles, 20,000 port writes, 10,000 serial bytes) and the parked-program early exit.
+  - _Requirements: 2.1–2.7, 3.1–3.3_
+- [x] 3. `checkLesson` with friendly assembly and exception messages
+  - _Requirements: 4.1–4.3_
+- [x] 4. The eight lessons (`src/lessons/lessons.ts`)
+  - `lantern`, `souls`, `bones`, `flicker`, `speak`, `doorbell`, `echo`, `heartbeat`, each with story, goal, concept, hints, starter, solution, run plan and a check with specific messages.
+  - _Requirements: 1.3–1.4, 4.4–4.5_
+- [x] 5. Quality gate over every lesson (`tests/lessons/lessons.test.ts`)
+  - Solution passes, starter fails helpfully, empty program fails, syntax error names line 1, catalogue shape.
+  - _Requirements: 5.1–5.6_
+- [x] 6. Lesson UI (`src/ui/lessonsUi.ts`, markup in `index.html`, styles in `theme.css`)
+  - Picker dialog with progress, lesson box, hints one by one, Check, Start over, Next lesson, result styling.
+  - _Requirements: 6.1, 6.6, 7.1–7.6_
+- [x] 7. Progress and drafts in `localStorage`
+  - `gits.lessons.passed`, `gits.lessons.draft.<id>`; storage errors and bad JSON are ignored.
+  - _Requirements: 6.2–6.5_
+- [x] 8. Editor integration in `src/main.ts`
+  - Lesson code kept as a draft instead of replacing "My program"; "Write code" leaves lesson mode; click on an assembly error selects its line; passing loads the program into the emulator.
+  - _Requirements: 7.4, 7.7–7.9_
+- [x] 9. Hook: `.kiro/hooks/lessons-on-save.json` re-runs the lesson tests when lesson files change
+  - _Requirements: 5_
+- [ ] 10. Property tests (fast-check, `tests/pbt/` or `tests/lessons/`)
+  - For random printable source text and any lesson run plan, `runLesson` never throws, returns `cycles <= MAX_CYCLES_CAP`, and returns an equal result when run twice.
+  - For any lesson and any random single-line mutation of the solution that still assembles, `checkLesson` returns a non-empty message (no crash, no empty text).
+  - _Requirements: 2.3, 2.4, 2.7, 4.1–4.3, 8.3_
+- [ ] 11. Browser smoke test (human)
+  - In a real browser: open Lessons, solve lesson 1 by editing the starter, confirm the check mark and "1 of 8 lessons solved", reload the page and confirm progress and drafts persist, press "Write code" and confirm the lesson box disappears, solve lesson 6 and confirm the program runs on the board.
+  - _Requirements: 6, 7_
+- [ ] 12. Automated UI test for `setupLessons` with a fake DOM and fake `store`
+  - The module is thin but untested. Add a jsdom-based test only if jsdom is approved as a dev dependency (see `.kiro/steering/tech.md`), otherwise keep the browser smoke test.
+  - _Requirements: 6.2–6.5, 7.2, 7.4_
+- [ ] 13. (Stretch) More lessons: loops with a countdown on P2, timer interrupt, LCD "hello" using the board
+  - _Requirements: 1.3_

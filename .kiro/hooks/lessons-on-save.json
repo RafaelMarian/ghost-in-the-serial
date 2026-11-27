@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Re-check lessons on save",
+      "trigger": "PostFileSave",
+      "description": "Every lesson must still pass with its solution and fail with its starter and an empty program.",
+      "matcher": "(src|tests)[\\\\/]lessons[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm test -- tests/lessons",
+        "timeout": 120
+      }
+    }
+  ]
+}

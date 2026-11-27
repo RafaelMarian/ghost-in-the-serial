@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Property tests after core or assembler edits",
+      "trigger": "PostFileSave",
+      "description": "Runs the fast-check properties (assembler/disassembler round trip over all 255 opcodes, ALU flag reference model, DA A, MUL/DIV, parity, determinism, stack, HEX round trip).",
+      "matcher": "src[\\\\/](core|asm)[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm test -- tests/pbt",
+        "timeout": 180
+      }
+    }
+  ]
+}

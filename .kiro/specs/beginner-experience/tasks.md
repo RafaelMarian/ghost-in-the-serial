@@ -1,0 +1,54 @@
+# Implementation Plan: Beginner Experience
+
+Rules for every task:
+- Tests first for pure logic (`tests/ui/*.test.ts`), then implement, then `npm.cmd test`.
+- `src/ui/explain.ts` stays free of DOM APIs.
+
+- [x] 1. Instruction explanations
+  - [x] 1.1 Tests first: common instructions give the exact sentences; unknown text still returns something.
+  - [x] 1.2 Implement `describeOperand` and `explainInstruction` for every mnemonic.
+  - _Requirements: 1.1–1.6, 8.1–8.2_
+- [x] 2. Narrator strip (`src/ui/panels/narrator.ts`) wired into `#narrator`
+  - _Requirements: 2.1–2.3_
+- [x] 3. Panel hints (`panelBody(root, title, hint)`) for Code, Chip, Board and Console
+  - _Requirements: 3.1–3.3_
+- [x] 4. Welcome guide
+  - Markup in `index.html`, "Got it" and "? Guide" in `src/main.ts`, `gits.welcome.seen` in storage.
+  - _Requirements: 4.1–4.5_
+- [x] 5. Example stories and loader
+  - `story` field for all 13 examples; `loadExamples()` assembles examples without `.hex`, uses listings; blurb shows the story.
+  - _Requirements: 5.1–5.5_
+- [x] 6. Example conventions are enforced
+  - `.asm` and `.c` for every example (`tests/asm/examples.test.ts`); hook `.kiro/hooks/new-example-conventions.json` reminds the agent when a new `.asm` is created; steering file `.kiro/steering/examples.md` states the rules.
+  - _Requirements: 5.6_
+- [x] 7. Source tabs
+  - Machine, Assembly, C, Assembly + C; disabled states and notes; line numbers.
+  - _Requirements: 6.1–6.4, 6.7–6.8_
+- [x] 8. Current-line highlight from the assembler listing, scrolled into view
+  - _Requirements: 6.5–6.6_
+- [x] 9. Serial terminal output
+  - Typewriter queue, text and hex views, counters, clear, `<xx>` for control bytes, CR LF folding, curse messages, `recentText()`.
+  - _Requirements: 7.1–7.3, 7.9–7.11_
+- [x] 10. Serial terminal input
+  - Line-ending selector, hex mode with validation, echo of what was sent, RX counter, byte-at-a-time delivery in `UiController.pumpRx`; "clear on reset" option.
+  - _Requirements: 7.4–7.8, 7.12_
+- [ ] 11. Unit tests for the serial helpers
+  - `formatTxByte`: printable, CR, LF after CR, lone LF, control bytes as `<07>`, byte 7Fh and 80h.
+  - `parseRxInput`: text mode with each ending, hex mode with spaces, commas and `0x`, a bad token gives an error and no bytes, empty input gives only the ending.
+  - _Requirements: 7.1, 7.5–7.6_
+- [ ] 12. Property tests (fast-check)
+  - `parseRxInput` in hex mode round-trips any byte list formatted as `XX XX ...`; in text mode returns `charCode & 0xFF` plus the ending bytes.
+  - `formatTxByte` over any byte sequence never throws, never produces `\r`, and produces at most one newline per CR LF pair.
+  - _Requirements: 8.4_
+- [ ] 13. Property test: `explainInstruction` over the whole instruction set
+  - For each of the 255 opcodes with random operand bytes, take the disassembly text and check that the sentence is non-empty, ends with a full stop, and contains neither `undefined` nor a double space.
+  - _Requirements: 1.5, 8.3_
+- [ ] 14. Browser smoke test (human)
+  - First visit shows the guide; "Got it" hides it for good; "? Guide" brings it back. Step through `uart_boo` and read the narrator. Switch to Assembly, C and side-by-side tabs and watch the line highlight move. Send text and hex to `echo` with each line ending, and check the TX/RX counters and the hex view.
+  - _Requirements: 2, 4, 6, 7_
+- [ ] 15. Contrast and screen-reader pass for the new elements (human)
+  - Narrator tags, panel hints, current-line highlight and the console curse style against the palette; confirm the narrator and console announce changes politely and not too often while a program runs at full speed.
+  - _Requirements: 2.3, 7.11_
+- [ ] 16. (Stretch) Map C source lines to addresses so the C view can highlight the running line
+  - Needs either a hand-written line map per example or compiler debug output; not planned for the hackathon build.
+  - _Requirements: 6.6_

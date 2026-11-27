@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "New example checklist",
+      "trigger": "PostFileCreate",
+      "description": "Keeps every example beginner-friendly, readable in C, listed in the picker and covered by a golden test.",
+      "matcher": "examples[\\\\/].*\\.asm$",
+      "action": {
+        "type": "agent",
+        "prompt": "A new example program was created. Make sure it has: (1) a header comment with the board wiring it uses and plain-English comments on every line, (2) a matching .c file in the same folder marked \"for reading: the emulator runs the assembly\", (3) an entry in examples/index.json with id, title, description, a plain-language story for non-technical viewers, asm and c, and (4) a test that runs it through the emulator and asserts its visible behaviour (serial text, port values or board devices)."
+      }
+    }
+  ]
+}

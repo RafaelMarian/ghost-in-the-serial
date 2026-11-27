@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run core tests on save",
+      "description": "When the agent saves an emulator-core source or test file, run the Vitest suite once.",
+      "trigger": "PostFileSave",
+      "matcher": "(src|tests)[\\\\/]core[\\\\/].*\\.ts$",
+      "action": { "type": "command", "command": "npm test" },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

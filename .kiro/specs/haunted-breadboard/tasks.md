@@ -1,0 +1,51 @@
+# Implementation Plan: Haunted Breadboard
+
+Rules for every task:
+- Tests first (`tests/devices/*.test.ts`, `tests/core/peripherals.test.ts`), then implement, then `npm.cmd test`.
+- `src/devices/` stays free of DOM APIs.
+
+- [x] 1. `onPortWrite` hook in the core
+  - Listener set in `state.ts`, notification in `memory.ts` `writeDirect`, public method on `Cpu` in `cpu.ts`.
+  - Test: values and cycles (`tests/core/peripherals.test.ts`).
+  - _Requirements: 1.1–1.6_
+- [x] 2. Seven-segment model (`src/devices/sevenseg.ts`)
+  - Digits, letters, dash, blank, unknown, dp ignored for the glyph, bit-to-segment mapping.
+  - _Requirements: 3.2–3.4_
+- [x] 3. LCD model (`src/devices/lcd.ts`)
+  - [x] 3.1 Tests first: clear, text, line 2, CGRAM, falling edge only, RS, display flags, entry mode, warnings, reset.
+  - [x] 3.2 Implement the command and data decoder, DDRAM/CGRAM, cursor and warnings.
+  - _Requirements: 4.1–4.9, 5.1–5.3_
+- [x] 4. Buzzer model (`src/devices/buzzer.ts`)
+  - Test: frequency from toggles, silence after the last toggle, other pins and ports ignored, reset.
+  - _Requirements: 7.1–7.6_
+- [x] 5. `attachBoard` and `src/devices/index.ts`
+  - Test: attach, run `lcd_hello`, detach stops updates.
+  - _Requirements: 2.1–2.3_
+- [x] 6. Board panel (`src/ui/panels/board.ts`) and its CSS in `theme.css`
+  - Candles, SVG digit, LCD grid with custom glyphs, buttons A and B on P3.2/P3.3, buzzer text, sound checkbox (muted by default), aria labels.
+  - Wire it in `src/main.ts` (`area-board`, `ui.onCpu`).
+  - _Requirements: 3.1, 3.5, 5.4, 6.1–6.3, 8.1–8.5, 9.1–9.4_
+- [x] 7. Four examples with golden tests
+  - `lcd_hello`, `seven_seg`, `buzzer_tune`, `pumpkin`: `.asm` with wiring header, `.c` for reading, `examples/index.json` entries with stories, runs in `tests/devices/devices.test.ts`.
+  - _Requirements: 10.1–10.3_
+- [x] 8. Hooks that protect this area
+  - `.kiro/hooks/examples-on-save.json` (assemble and re-test examples when they change) and `.kiro/hooks/new-example-conventions.json` (checklist when an example is created).
+  - _Requirements: 10.2_
+- [ ] 9. Browser smoke test (human)
+  - In a real browser: run each of the four examples; check that candles, digit, LCD ghost glyph, buttons and the buzzer text react; tick "sound" and confirm tones are audible and stop on Pause; confirm nothing is audible before "sound" is ticked.
+  - _Requirements: 3, 4, 6, 8, 10_
+- [ ] 10. Property tests for the device models (fast-check, new `describe` blocks in `tests/pbt/pbt.test.ts` or `tests/pbt/devices.pbt.test.ts`)
+  - LCD: any sequence of `feed` calls never throws; `view()` always has 2 lines of 16 characters, codes below 256 and CGRAM rows below 32.
+  - LCD: writing N printable characters after `clear` then `home` puts them in DDRAM in order (for N up to 16).
+  - Buzzer: toggles spaced `half` cycles apart (50..10,000) give an estimate within 1% of `crystalHz / 12 / (2 * half)`.
+  - Seven-segment: `sevenSegment(v).glyph` does not depend on bit 7, and the eight segment flags equal the bits of `v`.
+  - _Requirements: 11.3, 4.8, 7.3_
+- [ ] 11. Show LCD warnings in the panel
+  - `view().warnings` is produced (4-bit mode, 1-line mode) but `BoardPanel` does not display it yet. Show it under the LCD in the `legend` style and in the `aria-label`.
+  - _Requirements: 5.1–5.2_
+- [ ] 12. Decide what "Exorcise" (CPU reset) does to the board
+  - `UiController.reset()` keeps the same `Cpu`, so `ui.onCpu` is not called and the LCD and buzzer models keep their old contents until a new program is loaded. Either call `lcd.reset()` and `buzzer.reset()` on reset or document it as intended.
+  - _Requirements: 2.3, 4.9, 7.5_
+- [ ] 13. Known simplifications to keep documented (no work planned)
+  - No busy flag or command timing, no display shift, no 4-bit or 1-line mode, no RW line (reads from the LCD), no analog buzzer waveform other than a square wave.
+  - _Requirements: 5.3_

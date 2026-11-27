@@ -1,0 +1,23 @@
+{
+  "name": "ghost-in-the-serial",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A haunted, browser-based Intel 8051 emulator (Kiroween 2026, Resurrection).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "build:mcp": "vite build --ssr mcp/server.ts --outDir mcp-dist --emptyOutDir"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "fast-check": "^4.11.0",
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}

@@ -1,0 +1,44 @@
+# Implementation Plan: MCP Server
+
+Rules for every task:
+- Tests first (`tests/mcp/*.test.ts`), then implement, then `npm.cmd test`.
+- `mcp/protocol.ts` and `mcp/tools.ts` do no stdio. Only `mcp/server.ts` touches `process`.
+
+- [x] 1. Protocol layer (`mcp/protocol.ts`)
+  - [x] 1.1 Tests first: initialize (echoed and default version), ping, tools/list, unknown method, notifications, bad JSON, unknown tool.
+  - [x] 1.2 Implement `handleMessage`, `handleLine`, batches, `SERVER_INFO`, `INSTRUCTIONS`.
+  - _Requirements: 1.3–1.8, 2.1_
+- [x] 2. Tool helpers and `callTool` (`mcp/tools.ts`)
+  - Argument validation helpers, `ToolError`, `Error:` and `Internal error:` messages, `autoApprove`-friendly read-only tools.
+  - _Requirements: 8.3–8.5_
+- [x] 3. Tools
+  - [x] 3.1 `assemble_8051` with HEX, size, range, errors and a JSON block. _Requirements: 3.1–3.3_
+  - [x] 3.2 `run_8051` with `maxCycles` cap, `serialInput`, `pins`, `breakpoints`, report and JSON block. _Requirements: 4.1–4.8_
+  - [x] 3.3 `trace_8051` and `disassemble_8051`. _Requirements: 5.1–5.5_
+  - [x] 3.4 `list_examples` and `get_example`. _Requirements: 6.1–6.4_
+- [x] 4. Stdio server (`mcp/server.ts`)
+  - Chunk buffering, trailing line on `end`, stdout protocol only, stderr logs, missing-examples warning.
+  - _Requirements: 1.1–1.2, 6.4_
+- [ ] 5. Property test (fast-check)
+  - `handleLine` never throws for arbitrary strings and valid-JSON-but-wrong-shape messages, always returns `null` or a string that parses as JSON-RPC 2.0, and returns `null` for any message without an `id`.
+  - `run_8051` with random `maxCycles` (1..20,000) and a fixed program returns the same text twice (determinism) and never reports more cycles than the cap plus the last instruction.
+  - _Requirements: 1.5–1.8, 8.2, 9.3_
+- [x] 6. Build
+  - `npm run build:mcp` writes `mcp-dist/server.js`; the bundle is committed; `.gitkeep` keeps the folder.
+  - _Requirements: 7.1–7.2_
+- [x] 7. Hook: `.kiro/hooks/rebuild-mcp-server.json` rebuilds the bundle when `mcp/`, `src/core/` or `src/asm/` change
+  - _Requirements: 7.3_
+- [x] 8. Integration test over real stdio (`tests/mcp/integration.test.ts`)
+  - Skipped when `mcp-dist/server.js` is missing.
+  - _Requirements: 9.2_
+- [x] 9. Documentation (`mcp/README.md`)
+  - Setup, tool table, example prompts, the `mcp.json` snippet, the absolute-path fallback.
+  - _Requirements: 7.4–7.5_
+- [ ] 10. Create `.kiro/settings/mcp.json` (**manual step by the user**)
+  - The file is not in the repository and spec work does not write it. Copy the snippet from `mcp/README.md`, restart or reconnect the MCP server in Kiro, and confirm that `ghost-8051` shows six tools.
+  - _Requirements: 7.4–7.6_
+- [ ] 11. Try the server from Kiro (human)
+  - Ask Kiro to assemble a short program with an error and read back the line number; run `echo` with `serialInput`; trace the first 20 instructions of `uart_boo`. Record the result for the demo.
+  - _Requirements: 3, 4, 5_
+- [ ] 12. (Stretch) Stateful session tools
+  - `load_8051`, `step_8051`, `get_state_8051` that keep a CPU between calls, with an idle timeout. Not needed for any current requirement.

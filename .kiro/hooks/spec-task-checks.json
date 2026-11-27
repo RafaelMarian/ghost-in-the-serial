@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Test-first reminder before spec tasks",
+      "description": "Remind the agent of the test-first rule before each spec task starts.",
+      "trigger": "PreTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "Before implementing this task: write or extend the Vitest tests in tests/core first, run them, and confirm they fail for the right reason. Keep src/core free of DOM APIs. Check opcode bytes and cycle counts against .kiro/specs/emulator-core/design.md."
+      }
+    },
+    {
+      "name": "Run all tests after spec tasks",
+      "description": "Run the full test suite when a spec task finishes.",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "npm test" },
+      "timeout": 180
+    }
+  ]
+}

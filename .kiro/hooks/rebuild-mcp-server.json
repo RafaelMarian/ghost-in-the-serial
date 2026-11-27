@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Rebuild the MCP server when the emulator changes",
+      "trigger": "PostFileSave",
+      "description": "Keeps mcp-dist/server.js (the ghost-8051 MCP server Kiro uses) in sync with the emulator core and assembler.",
+      "matcher": "(mcp|src[\\\\/]core|src[\\\\/]asm)[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm run build:mcp",
+        "timeout": 120
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+# Implementation Plan: Chip X-Ray
+
+Rules for every task:
+- Tests first for the pure module (`tests/ui/chipmap.test.ts`), then implement, then `npm.cmd test`.
+- `src/ui/chipmap.ts` stays free of DOM APIs.
+
+- [x] 1. Pin layout (`buildPins`)
+  - Test: 40 pins, 32 I/O, spot checks of pins 1, 11, 20, 21, 32, 39, 40.
+  - _Requirements: 1.1–1.4, 1.7_
+- [x] 2. Block mapping
+  - [x] 2.1 Tests first: `blocksForInstruction` for NOP, arithmetic, ports, timers, serial, interrupts, memory, immediates and jump targets.
+  - [x] 2.2 Implement `BLOCKS`, `blocksForInstruction`, `describeBlocks`.
+  - _Requirements: 5.1–5.6_
+- [x] 3. Activity from snapshots
+  - Test: empty without a previous snapshot; ALU and registers after ADD; ports after a port write.
+  - Implement `activeBlocks(curr, prev, diff)`.
+  - _Requirements: 4.1–4.10_
+- [x] 4. Chip panel (`src/ui/panels/chip.ts`)
+  - [x] 4.1 3D chip from DOM and CSS (layers, body, notch, die with nine blocks, scan line, 40 pins).
+  - [x] 4.2 Live pin levels, flash on change, TX/RX/clock marks, fixed high power pins, caption.
+    - _Requirements: 2.1–2.5, 6.1, 6.6–6.7_
+  - [x] 4.3 Drag and arrow-key rotation, Flat view, X-ray, Reset view, double click, fit-to-panel with `ResizeObserver`.
+    - _Requirements: 6.2–6.5_
+  - [x] 4.4 Clickable, keyboard-operable P3 pins wired to `PortsPanel.pins` and the controller.
+    - _Requirements: 3.1–3.4_
+- [x] 5. Enlarge mode
+  - Floating panel with dimmed page, Close button, Esc, `aria-pressed`, refit and focus.
+  - _Requirements: 7.1–7.4_
+- [x] 5a. Accessibility and reduced motion
+  - Focusable stage with label, `aria-live="off"` caption, labelled buttons, amber focus outline; sway and scan only under `prefers-reduced-motion: no-preference` and not `body.reduce-motion`.
+  - _Requirements: 8.1–8.5_
+- [ ] 6. Property test (fast-check)
+  - For all 255 opcodes (and random operand bytes), disassemble and check that `blocksForInstruction` never throws, always includes `ctrl` and `rom`, includes `ports` exactly when the text names a port or is MOVX, and includes `alu` for every mnemonic in the ALU list.
+  - _Requirements: 5.1–5.5, 9.3_
+- [ ] 7. Browser verification (human)
+  - Rotate with the mouse and with arrow keys; Flat, X-ray, Reset; Enlarge and Esc while a program runs; click P3.2 with `switch_lamp` and watch the lamp; tick "reduce motion" and confirm the sway and scan stop; tab to a P3 pin and toggle it with Space.
+  - _Requirements: 3, 6, 7, 8_
+- [ ] 8. Check the layout at narrow widths
+  - Below 1280 px the panel has `min-height: 520px`; verify on a phone-sized viewport that the picture fits and the buttons wrap.
+  - _Requirements: 6.5_
+- [ ] 9. (Stretch) Refine the block map for MOVC, MOVX and the stack pointer
+  - Light PROGRAM extra for MOVC; light RAM for the implicit SP update on PUSH/POP/CALL/RET only; add tests for each.
+  - _Requirements: 5.2–5.5_

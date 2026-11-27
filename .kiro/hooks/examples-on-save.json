@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Re-test example programs on save",
+      "trigger": "PostFileSave",
+      "description": "When an example .asm or index.json changes, assemble every example and run the golden device/serial tests plus the MCP tool tests.",
+      "matcher": "examples[\\\\/].*\\.(asm|json)$",
+      "action": {
+        "type": "command",
+        "command": "npm test -- tests/asm tests/devices tests/mcp",
+        "timeout": 180
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+# Implementation Plan: Assembler
+
+Rules for every task:
+- Extend the tests first (`tests/asm/*.test.ts`, `tests/pbt/pbt.test.ts`) and see them fail for the right reason, then implement.
+- Run `npm.cmd test` (PowerShell on Windows). `src/asm/` must stay free of DOM APIs.
+
+- [x] 1. Instruction table from the emulator opcode table
+  - Build `BY_SKELETON` from `OPCODES`; export `skeletonCount()`.
+  - Test: one encoding per distinct template.
+  - _Requirements: 4.1, 4.6, 11.1_
+- [x] 2. Lexer, expressions and numbers
+  - [x] 2.1 Number forms (decimal, `h`, `0x`, `b`, octal), character literals, operators, `HIGH`/`LOW`, `$`.
+    - _Requirements: 2.1–2.5_
+  - [x] 2.2 Predefined SFR and bit names from the core; duplicate-symbol error.
+    - _Requirements: 2.6–2.8_
+- [x] 3. Line parser, labels, comments, equates and directives (`ORG END EQU BIT DATA IDATA XDATA CODE DB DW DS`)
+  - _Requirements: 1.1–1.6, 3.1–3.6_
+- [x] 4. Pass 1 and pass 2
+  - Location counter, forward references, overlap detection, past-FFFF check.
+  - _Requirements: 7.1–7.4, 4.7_
+- [x] 5. Operand encoding
+  - [x] 5.1 `direct`, `imm`, `bit`, `imm16`, `addr16`; `MOV direct,direct` operand order; `JMP`/`CALL` aliases.
+    - _Requirements: 4.2–4.5_
+  - [x] 5.2 Bit syntax `X.n` and `/bit`.
+    - _Requirements: 5.1–5.5_
+  - [x] 5.3 `rel` range check and `addr11` page rule with friendly messages.
+    - _Requirements: 6.1–6.4_
+- [x] 6. Error reporting
+  - One message per line, sorted, assembly continues, no HEX on error, never throws.
+  - _Requirements: 8.1–8.6_
+- [x] 7. Listing, symbols, range and Intel HEX writer
+  - _Requirements: 9.1–9.3, 10.1–10.5_
+- [x] 8. Verified examples
+  - [x] 8.1 `blink_p1`, `counter_p2`, `uart_boo` reproduce the committed `.hex` byte for byte.
+  - [x] 8.2 Every `examples/index.json` entry assembles and has `.asm` and `.c` files.
+  - _Requirements: 12.1–12.3_
+- [x] 9. Property tests (fast-check, `tests/pbt/pbt.test.ts`)
+  - [x] 9.1 Assemble(disassemble(x)) round trip over all 255 opcodes. _Requirements: 11.2_
+  - [x] 9.2 HEX record lengths, checksums, EOF record, data length and `loadHex` round trip. _Requirements: 10.6_
+- [x] 10. Integration
+  - Editor, example loader, lesson runner and MCP server call `assemble()`.
+  - _Requirements: 12.4_
+- [ ] 11. Close the unit-test gaps
+  - Tests for `~`, `<<`, `>>`, `%`, precedence, octal, `0x` numbers, `$` in a `DB`/`SJMP`, uppercase and lowercase mixes.
+  - Tests for "not bit-addressable", "bit number must be 0-7", "written twice" (overlapping `ORG`), "code runs past FFFFh", `DS` with a negative size, unterminated character literal.
+  - Test that a HEX with a gap between two `ORG` blocks has one record run per block.
+  - _Requirements: 2.1–2.5, 3.5, 5.2–5.3, 7.3–7.4, 10.3_
+- [ ] 12. (Property) Expression evaluator against a JavaScript reference
+  - Generate random expression trees with fast-check, print them in assembler syntax, and compare `DB expr` output with the value computed directly (masked to 8 bits).
+  - _Requirements: 2.3_
+- [ ] 13. (Stretch, not planned for the hackathon build) Macros, conditional assembly, segments, extended-address HEX records
+  - Listed so that the known simplifications in design.md are explicit. No requirement depends on them.
