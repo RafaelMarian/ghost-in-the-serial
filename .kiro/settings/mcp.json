@@ -1,0 +1,1 @@
+{ "mcpServers": { "ghost-8051": { "command": "node", "args": ["mcp-dist/server.js"], "disabled": false, "autoApprove": ["list_examples", "get_example", "disassemble_8051", "assemble_8051"] } } }
