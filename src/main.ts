@@ -15,6 +15,7 @@ import { NarratorPanel } from './ui/panels/narrator';
 import { BoardPanel } from './ui/panels/board';
 import { setupLessons } from './ui/lessonsUi';
 import { setupGhost } from './ui/ghostUi';
+import { setupDemoOverlay } from './ui/demoOverlay';
 
 function byId<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -273,6 +274,9 @@ setupGhost({
   source: () => currentAsm,
   serialOut: () => consolePanel.recentText(),
 });
+
+// --- demo video captions (only with ?demo in the URL) ----------------------
+setupDemoOverlay(window.location.search);
 
 // --- run controls ---------------------------------------------------------
 byId('btn-step').addEventListener('click', () => ui.step());

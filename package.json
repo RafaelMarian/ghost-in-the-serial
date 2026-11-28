@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "build:mcp": "vite build --ssr mcp/server.ts --outDir mcp-dist --emptyOutDir"
+    "build:mcp": "vite build --ssr mcp/server.ts --outDir mcp-dist --emptyOutDir",
+    "captions": "node scripts/make-captions-srt.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

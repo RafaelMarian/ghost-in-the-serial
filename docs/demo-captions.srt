@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:05,000
+1980: Intel releases the 8051.
+
+2
+00:00:05,000 --> 00:00:10,000
+It taught a generation of engineers, and it still hides in remote controls and washing machines.
+
+3
+00:00:10,000 --> 00:00:15,000
+But you can't see it think. Until now.
+
+4
+00:00:15,000 --> 00:00:25,000
+Ghost in the Serial: a real 8051, running in your browser.
+
+5
+00:00:25,000 --> 00:00:40,000
+Every instruction is explained in plain English. What changes flashes like a ghostly afterimage.
+
+6
+00:00:40,000 --> 00:00:47,000
+Press Run, and the ghost speaks over the serial port.
+
+7
+00:00:47,000 --> 00:00:55,000
+The x-ray shows which parts of the chip are working, and which pins are moving.
+
+8
+00:00:55,000 --> 00:01:05,000
+The haunted breadboard: an LCD with a custom ghost character...
+
+9
+00:01:05,000 --> 00:01:20,000
+...a seven-segment digit, push buttons, and a buzzer you can hear.
+
+10
+00:01:20,000 --> 00:01:30,000
+For beginners: eight lessons, checked by the chip itself.
+
+11
+00:01:30,000 --> 00:01:40,000
+A wrong answer? It tells you exactly what went wrong.
+
+12
+00:01:40,000 --> 00:01:50,000
+Fix one line, press Check, and the lantern lights.
+
+13
+00:01:50,000 --> 00:02:10,000
+Stuck? Ask the Ghost. It explains what just happened, using only the real emulator state.
+
+14
+00:02:10,000 --> 00:02:20,000
+Built with Kiro: specs pinned down all 255 opcodes and their timing.
+
+15
+00:02:20,000 --> 00:02:28,000
+Hooks run the tests on every save and guard the verified HEX images.
+
+16
+00:02:28,000 --> 00:02:36,000
+Property-based tests found a real bug the unit tests missed.
+
+17
+00:02:36,000 --> 00:02:45,000
+Through our MCP server, Kiro runs the very chip it is programming.
+
+18
+00:02:45,000 --> 00:02:52,000
+Ghost in the Serial. A dead chip, back from the grave.
+
+19
+00:02:52,000 --> 00:03:00,000
+ghostintheserial.netlify.app
