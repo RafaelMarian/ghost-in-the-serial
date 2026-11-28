@@ -25,7 +25,9 @@ describe('demo captions', () => {
   });
 
   it('docs/demo-captions.srt is up to date (regenerate with npm run captions)', () => {
-    expect(readFileSync('docs/demo-captions.srt', 'utf8')).toBe(toSrt());
+    // git may convert line endings on checkout, so compare without them
+    const lf = (s: string): string => s.replace(/\r\n/g, '\n');
+    expect(lf(readFileSync('docs/demo-captions.srt', 'utf8'))).toBe(lf(toSrt()));
   });
 
   it('reads the ?demo parameter', () => {
