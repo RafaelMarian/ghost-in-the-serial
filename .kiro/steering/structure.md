@@ -19,7 +19,7 @@ GhostInTheSerial/
 │  │  ├─ ai-helper/           ...                                    offline ghost, prompt, client, Netlify function
 │  │  └─ mcp-server/          ...                                    stdio MCP server and its six tools
 │  ├─ hooks/             *.json agent hooks (Kiro v1 hook schema)
-│  └─ settings/          (created by the user, not in the repository) mcp.json registers the MCP server
+│  └─ settings/          mcp.json registers the ghost-8051 MCP server (committed, so a clone gets it)
 ├─ docs/
 │  └─ AI_SETUP.md        how to enable the AI ghost (Bedrock or OpenAI-compatible)
 ├─ examples/             13 programs: *.asm (assembled in the browser), *.c ("for reading only"),
